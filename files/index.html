@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>挂机江湖</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="挂机江湖">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#b32d22">
+<style>
+:root{--bg:#f1e8d4;--fg:#2b2118;--card:#f8f1e0;--mut:#7a6a55;--ac:#b32d22;--line:#cdbd9b;--hp:#c0392b;--mp:#2a6fa8;--xp:#b8860b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15110e;--fg:#e8dcc4;--card:#211b16;--mut:#a39278;--ac:#e0584a;--line:#3a3028;--hp:#d9534f;--mp:#4a90d0;--xp:#d4a017;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15110e;--fg:#e8dcc4;--card:#211b16;--mut:#a39278;--ac:#e0584a;--line:#3a3028;--hp:#d9534f;--mp:#4a90d0;--xp:#d4a017;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 "Songti SC","STKaiti","Noto Serif SC",serif;display:flex;flex-direction:column;-webkit-text-size-adjust:100%}
+h1{font-size:18px;margin:0;padding:10px 14px;letter-spacing:4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+h1 small{font-size:12px;letter-spacing:0;color:var(--mut);font-weight:400}
+#main{flex:1;overflow-y:auto;padding:10px 12px 12px;-webkit-overflow-scrolling:touch}
+nav{display:flex;border-top:1px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mut);font:inherit;padding:12px 0;font-size:15px}
+nav button.on{color:var(--ac);font-weight:700;box-shadow:inset 0 2px 0 var(--ac)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:3px 0 7px}
+.bar i{display:block;height:100%;transition:width .3s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.lbl{font-size:12px;color:var(--mut)}
+button.b{background:var(--ac);color:#fff;border:0;border-radius:6px;font:inherit;font-size:14px;padding:7px 12px}
+button.b.g{background:none;color:var(--fg);border:1px solid var(--line)}
+button.b.on{outline:2px solid var(--ac)}
+button.b:disabled{opacity:.4}
+#log{height:260px;overflow-y:auto;font-size:13px;line-height:1.7}
+#log p{margin:0;border-bottom:1px dashed var(--line);padding:1px 0}
+.c1{color:var(--ac)}.c2{color:var(--xp)}.c3{color:var(--mp)}.c4{color:var(--mut)}
+.it{padding:8px 0;border-bottom:1px dashed var(--line)}
+.it:last-child{border:0}
+.it b{font-size:15px}
+</style></head><body>
+<h1>挂机江湖 <small id="top"></small></h1>
+<div id="main"></div>
+<nav id="nav"></nav>
+<script>
+const MAPS=[{n:'村外荒野',lv:1,e:['野狗','山贼','毒蛇']},{n:'青竹林',lv:6,e:['竹叶青','劫道响马','野猪']},{n:'黑风寨',lv:12,e:['寨中喽啰','黑风刀客','山寨头目']},{n:'少林后山',lv:20,e:['疯僧','铜人','叛逃武僧']},{n:'光明顶',lv:30,e:['魔教教众','五散人','金花婆婆']},{n:'桃花岛',lv:40,e:['桃花弟子','海盗','药人']},{n:'雪山冰窟',lv:50,e:['雪狼','冰蚕','雪山弟子']},{n:'蜀山剑冢',lv:60,e:['剑奴','守墓人','剑灵']},{n:'苗疆蛊林',lv:70,e:['蛊师','毒蝎','蛊人']},{n:'皇宫大内',lv:80,e:['御林军','大内侍卫','锦衣卫']},{n:'昆仑仙境',lv:90,e:['灵鹤','守山灵兽','昆仑道人']},{n:'无间地狱',lv:100,e:['恶鬼','修罗','阎罗卫']}];
+const WEAP=[{n:'赤手空拳',a:0,p:0},{n:'木剑',a:4,p:100},{n:'青钢剑',a:12,p:500},{n:'精铁刀',a:26,p:2000},{n:'玄铁重剑',a:50,p:8000},{n:'倚天剑',a:90,p:30000},{n:'屠龙刀',a:160,p:120000},{n:'轩辕剑',a:260,p:500000}];
+const ARM=[{n:'粗布衣',d:0,p:0},{n:'皮甲',d:5,p:400},{n:'铁甲',d:14,p:1800},{n:'软猬甲',d:28,p:7000},{n:'金丝甲',d:50,p:26000},{n:'乌蚕衣',d:90,p:100000},{n:'天蚕宝甲',d:150,p:400000}];
+const SK=[
+{id:'cq',n:'太祖长拳',t:'atk',m:1.4,g:.08,c:5,b:30,d:'刚猛拳法，耗5内力，伤害×1.4起'},
+{id:'jf',n:'基础剑法',t:'atk',m:1.7,g:.1,c:8,b:120,d:'剑招连绵，耗8内力，伤害×1.7起'},
+{id:'lb',n:'凌波微步',t:'dodge',g:.012,b:150,d:'每级闪避+1.2%'},
+{id:'jy',n:'九阳神功',t:'hp',g:.06,b:400,d:'每级气血上限+6%，战斗中回血'},
+{id:'dg',n:'独孤九剑',t:'atk',m:2.4,g:.15,c:16,b:1500,d:'破尽天下武功，耗16内力，伤害×2.4起'}];
+const $=id=>document.getElementById(id);
+const R=(a,b)=>a+Math.random()*(b-a);
+const F=n=>n>=1e4?(n/1e4).toFixed(1)+'万':Math.floor(n);
+let S={lv:1,exp:0,hp:100,mp:30,gold:0,xiu:0,pts:0,st:{str:5,agi:5,con:5,int:5},sk:{},act:'',map:0,mode:'fight',w:0,a:0,pot:3,kills:0,sect:-1,ew:null,ea:null,q:null,bk:{},bs:0,adv:0,rb:0,tw:0,t:Date.now()};
+try{const d=JSON.parse(localStorage.getItem('jh1')||'null');if(d)S=Object.assign(S,d)}catch(e){}
+let E=null,tab=0,logs=[],ticks=0;
+const sl=id=>S.sk[id]||0;
+const maxHp=()=>Math.floor((100+S.lv*15+S.st.con*10)*(1+sl('jy')*.06)*SB().h*RB());
+const SECTS=[{n:'少林',d:'气血+15% 防御+20%',h:1.15,m:1,a:1,f:1.2},{n:'武当',d:'内力+30% 闪避+5%',h:1,m:1.3,a:1,f:1,dg:.05},{n:'丐帮',d:'攻击+10% 气血+10%',h:1.1,m:1,a:1.1,f:1},{n:'明教',d:'攻击+18%',h:1,m:1,a:1.18,f:1}];
+const SB=()=>SECTS[S.sect]||{h:1,m:1,a:1,f:1};
+const iv=i=>i?Math.floor(i.v*(1+i.e*.1)):0;
+const pow=()=>Math.floor(atk()*2+def()*3+maxHp()/5+S.lv*10);
+const maxMp=()=>Math.floor((30+S.lv*5+S.st.int*5)*SB().m);
+const atk=()=>Math.floor((S.st.str*2+WEAP[S.w].a+S.lv*2+iv(S.ew))*SB().a*RB());
+const def=()=>Math.floor((Math.floor(S.st.con*.6)+ARM[S.a].d+iv(S.ea))*SB().f*RB());
+const dodge=()=>Math.min(.55,S.st.agi*.006+sl('lb')*.012+(SB().dg||0));
+function log(t,c){logs.push([t,c||'']);if(logs.length>80)logs.shift();const l=$('log');if(l){const p=document.createElement('p');p.className=c||'';p.textContent=t;l.appendChild(p);while(l.children.length>80)l.removeChild(l.firstChild);l.scrollTop=l.scrollHeight}}
+function spawn(){const m=MAPS[S.map],lv=m.lv+Math.floor(R(0,4));E={n:m.e[Math.floor(R(0,m.e.length))],lv,hp:30+lv*20,mh:30+lv*20,atk:4+lv*3.2,def:lv*1.2};log('遭遇【'+E.n+'】Lv'+E.lv,'c4')}
+function gain(x,g,xs){S.exp+=x*(1+(S.rb||0)*.2);S.gold+=g;S.xiu+=xs;while(S.exp>=S.lv*S.lv*30){S.exp-=S.lv*S.lv*30;S.lv++;S.pts+=3;S.hp=maxHp();S.mp=maxMp();log('★ 突破！你升至 Lv'+S.lv+'，获得3点属性','c2')}}
+function tick(){
+ const H=maxHp(),M=maxMp();
+ if(S.mode==='med'){const r=1+S.lv*.4;S.hp=Math.min(H,S.hp+H*.04+3);S.mp=Math.min(M,S.mp+M*.05+1);gain(0,0,2+S.st.int*.4);if(ticks%10==0)log('你盘膝打坐，吐纳调息，修为渐增。','c3')}
+ else{
+  if(S.hp<H*.4&&S.pot>0){S.pot--;S.hp=Math.min(H,S.hp+H*.5);log('你服下金创药，气血回复。(余'+S.pot+')','c3')}
+  if(!E)spawn();if(Math.random()<.004)adv();
+  let d=Math.max(1,atk()*R(.85,1.15)-E.def),tag='';
+  const s=SK.find(k=>k.id===S.act);
+  if(s&&s.t==='atk'&&S.mp>=s.c){S.mp-=s.c;d*=s.m+sl(s.id)*s.g;tag='使出【'+s.n+'】';}
+  const crit=Math.random()<.08+S.st.agi*.002;if(crit){d*=1.6;tag+=' 暴击！'}
+  d=Math.floor(d);E.hp-=d;log('你'+(tag||'挥击')+'，对'+E.n+'造成 '+d+' 伤害','c1');
+  if(E.hp<=0){S.kills++;const x=Math.floor(8+E.lv*4+E.lv*E.lv*.3),g=Math.floor(3+E.lv*2.2*R(.7,1.3)),xs=Math.floor(2+E.lv*.8);log('击败【'+E.n+'】经验+'+x+' 银两+'+g+' 修为+'+xs,'c2');
+   if(Math.random()<.05){S.pot++;log('拾得一瓶金创药！','c2')}gain(x,g,xs);onKill(E);E=null}
+  else{
+   if(Math.random()<dodge())log(E.n+'攻来，你身形一晃避开了。','c3');
+   else{const dm=Math.floor(Math.max(1,E.atk*R(.8,1.2)-def()));S.hp-=dm;log(E.n+'攻击你，造成 '+dm+' 伤害','c4')}
+   if(sl('jy'))S.hp=Math.min(H,S.hp+sl('jy')*.4);
+   if(S.hp<=0){const l=Math.floor(S.gold*.1);S.gold-=l;S.hp=H*.3;S.mode='med';E=null;log('你身受重伤，被路人救起，损失银两'+l+'，转入打坐疗伤。','c1')}
+   else if(S.hp<H*.2&&S.pot<1){S.mode='med';E=null;log('气血不支，你撤退打坐疗伤。','c4')}
+  }
+  S.mp=Math.min(M,S.mp+1+S.st.int*.1);
+ }
+ ticks++;if(ticks%5==0)save();upd();
+}
+function save(){S.t=Date.now();try{localStorage.setItem('jh1',JSON.stringify(S))}catch(e){}}
+function upd(){
+ $('top').textContent='Lv'+S.lv+'　银两 '+F(S.gold);
+ if(tab!==0)return;
+ const H=maxHp(),M=maxMp(),X=S.lv*S.lv*30;
+ const set=(i,v,m,c)=>{$(i).style.width=Math.max(0,Math.min(100,v/m*100))+'%'};
+ set('bh',S.hp,H);set('bm',S.mp,M);set('bx',S.exp,X);
+ $('th').textContent=Math.floor(S.hp)+'/'+H;$('tm').textContent=Math.floor(S.mp)+'/'+M;$('tx').textContent=Math.floor(S.exp)+'/'+X;
+ $('en').textContent=S.mode==='med'?'（打坐中）':E?E.n+' Lv'+E.lv+'　'+Math.max(0,Math.floor(E.hp))+'/'+E.mh:'寻找对手…';
+ $('be').style.width=E&&S.mode!=='med'?Math.max(0,E.hp/E.mh*100)+'%':'0%';
+}
+function view(){
+ const n=['江湖','人物','武功','地图','商铺','江湖录'];
+ $('nav').innerHTML=n.map((x,i)=>'<button class="'+(i==tab?'on':'')+'" onclick="go('+i+')">'+x+'</button>').join('');
+ let h='';
+ if(tab==0){
+  h='<div class="card"><div class="row"><span>气血</span><span id="th"></span></div><div class="bar"><i id="bh" style="background:var(--hp)"></i></div>'+
+  '<div class="row"><span>内力</span><span id="tm"></span></div><div class="bar"><i id="bm" style="background:var(--mp)"></i></div>'+
+  '<div class="row"><span>经验</span><span id="tx"></span></div><div class="bar"><i id="bx" style="background:var(--xp)"></i></div>'+
+  '<div class="row"><span>'+MAPS[S.map].n+'　<span id="en"></span></span></div><div class="bar"><i id="be" style="background:var(--ac)"></i></div>'+
+  '<div class="row"><span><button class="b '+(S.mode=='fight'?'':'g')+'" onclick="mode(\'fight\')">历练</button> <button class="b '+(S.mode=='med'?'':'g')+'" onclick="mode(\'med\')">打坐</button></span><span class="lbl">金创药×'+S.pot+'　修为 '+F(S.xiu)+'</span></div></div>'+
+  '<div class="card"><div id="log"></div></div>';
+ }
+ if(tab==1){
+  const nm={str:'力量（增攻击）',agi:'身法（增闪避暴击）',con:'根骨（增气血防御）',int:'悟性（增内力修为）'};
+  h='<div class="card"><b>少侠 Lv'+S.lv+'</b><div class="lbl">攻击 '+Math.floor(atk())+'　防御 '+def()+'　闪避 '+Math.floor(dodge()*100)+'%　击杀 '+S.kills+'</div><div class="lbl">武器：'+WEAP[S.w].n+'　护甲：'+ARM[S.a].n+'　战力 '+pow()+'</div></div><div class="card"><b>随身装备</b>'+eqRow('ew')+eqRow('ea')+'</div><div class="card"><div class="lbl">可分配属性点：'+S.pts+'</div>'+
+  Object.keys(nm).map(k=>'<div class="it row"><span>'+nm[k]+'　<b>'+S.st[k]+'</b></span><button class="b" '+(S.pts?'':'disabled')+' onclick="add(\''+k+'\')">＋</button></div>').join('')+'</div>'+
+  '<div class="card"><div class="lbl">自动存档于本机。换设备或清缓存前，请先导出存档。</div><div class="row" style="margin-top:6px"><span><button class="b g" onclick="expSave()">导出存档</button> <button class="b g" onclick="impSave()">导入存档</button></span><button class="b g" onclick="reset()">重入江湖</button></div></div>';
+ }
+ if(tab==2){
+  h='<div class="card lbl">修为：<b style="color:var(--xp)">'+F(S.xiu)+'</b>　点选已学的攻击武功设为出招</div><div class="card">'+SK.map(s=>{const l=sl(s.id),c=Math.floor(s.b*Math.pow(l+1,1.8));
+   return '<div class="it"><div class="row"><b>'+s.n+' <span class="lbl">'+(l?l+'级':'未学')+'</span></b><button class="b" '+(S.xiu>=c?'':'disabled')+' onclick="learn(\''+s.id+'\')">'+(l?'精进':'领悟')+' '+F(c)+'</button></div><div class="lbl">'+s.d+'</div>'+
+   (s.t==='atk'&&l?'<button class="b '+(S.act==s.id?'on':'g')+'" style="margin-top:4px" onclick="act(\''+s.id+'\')">'+(S.act==s.id?'出招中':'设为出招')+'</button>':'')+'</div>'}).join('')+'</div>';
+ }
+ if(tab==3){
+  h='<div class="card">'+MAPS.map((m,i)=>'<div class="it row"><span><b>'+m.n+'</b><div class="lbl">推荐等级 Lv'+m.lv+'+　'+m.e.join('、')+'</div></span><span><button class="b '+(S.map==i?'on':'g')+'" onclick="goMap('+i+')">'+(S.map==i?'所在':'前往')+'</button> <button class="b" onclick="boss('+i+')">'+BOSS[i]+(S.bk[i]?'✓':'')+'</button></span></div>').join('')+'</div>';
+ }
+ if(tab==4){
+  h='<div class="card"><div class="row"><b>金创药</b><button class="b" '+(S.gold>=30?'':'disabled')+' onclick="buy(\'p\')">30两　持有'+S.pot+'</button></div><div class="lbl">气血低于40%时自动服用</div></div><div class="card"><b>兵器</b>'+
+  WEAP.map((w,i)=>i?'<div class="it row"><span>'+w.n+' <span class="lbl">攻击+'+w.a+'</span></span><button class="b '+(S.w>=i?'g':'')+'" '+(S.w>=i||S.gold<w.p?'disabled':'')+' onclick="buy(\'w\','+i+')">'+(S.w>=i?'已有':F(w.p)+'两')+'</button></div>':'').join('')+'</div><div class="card"><b>护甲</b>'+
+  ARM.map((w,i)=>i?'<div class="it row"><span>'+w.n+' <span class="lbl">防御+'+w.d+'</span></span><button class="b '+(S.a>=i?'g':'')+'" '+(S.a>=i||S.gold<w.p?'disabled':'')+' onclick="buy(\'a\','+i+')">'+(S.a>=i?'已有':F(w.p)+'两')+'</button></div>':'').join('')+'</div>';
+ }
+ if(tab==5){const q=S.q,pr=q.t=='lv'?S.lv:q.p,ok=pr>=q.g,P=pow(),rk=NPC.concat([['你',P]]).sort((a,b)=>b[1]-a[1]);
+ h='<div class="card"><b>门派</b>'+(S.sect>=0?'<div>'+SECTS[S.sect].n+'派　<span class="lbl">'+SECTS[S.sect].d+'</span></div>':S.lv<5?'<div class="lbl">五级后可拜入门派（入门后不可更改）</div>':SECTS.map((s,i)=>'<div class="it row"><span><b>'+s.n+'</b><div class="lbl">'+s.d+'</div></span><button class="b" onclick="join('+i+')">拜入</button></div>').join(''))+'</div>'+
+ '<div class="card"><b>江湖任务 #'+(q.n+1)+'</b><div class="it row"><span>'+QN[q.t]+'　'+Math.min(pr,q.g)+'/'+q.g+'<div class="lbl">奖励 银两'+q.r+' 修为'+Math.floor(q.r/2)+'</div></span><button class="b" '+(ok?'':'disabled')+' onclick="claim()">领取</button></div></div>'+
+ '<div class="card"><b>名侠榜</b><div class="lbl">本机榜单，名侠为固定对手　奇遇 '+S.adv+' 次　首领 '+S.bs+' 次</div>'+rk.map((r,i)=>'<div class="row it"><span>'+(i+1)+'. '+(r[0]=='你'?'<b class="c1">你</b>':r[0])+'</span><span>'+F(r[1])+'</span></div>').join('')+'</div>'+'<div class="card"><b>无尽塔</b> 已通关 '+S.tw+' 层<div class="row it"><span class="lbl">逐层挑战，每5层必掉极品以上装备</span><button class="b" onclick="tower()">挑战第'+(S.tw+1)+'层</button></div></div><div class="card"><b>轮回 '+S.rb+' 次</b><div class="row it"><span class="lbl">Lv60可轮回：重置等级属性，保留武功装备银两；攻防气血+15%/次，经验+20%/次</span><button class="b" '+(S.lv>=60?'':'disabled')+' onclick="rebirth()">轮回</button></div></div>'}
+$('main').innerHTML=h;
+ if(tab==0){logs.slice(-80).forEach(([t,c])=>{const p=document.createElement('p');p.className=c;p.textContent=t;$('log').appendChild(p)});$('log').scrollTop=1e9}
+ upd();
+}
+function go(i){tab=i;view()}
+function mode(m){S.mode=m;E=null;view()}
+function add(k){if(S.pts>0){S.pts--;S.st[k]++;view()}}
+function learn(id){const s=SK.find(k=>k.id===id),l=sl(id),c=Math.floor(s.b*Math.pow(l+1,1.8));if(S.xiu>=c){S.xiu-=c;S.sk[id]=l+1;if(s.t==='atk'&&!S.act)S.act=id;log('你领悟了【'+s.n+'】第'+(l+1)+'层','c2');view()}}
+function act(id){S.act=id;view()}
+function goMap(i){if(S.lv<MAPS[i].lv-3&&!confirm('此地凶险，你等级偏低，确定前往？'))return;S.map=i;E=null;log('你来到了【'+MAPS[i].n+'】','c3');view()}
+function buy(t,i){if(t=='p'&&S.gold>=30){S.gold-=30;S.pot++}if(t=='w'&&S.gold>=WEAP[i].p){S.gold-=WEAP[i].p;S.w=i}if(t=='a'&&S.gold>=ARM[i].p){S.gold-=ARM[i].p;S.a=i}view()}
+function reset(){if(confirm('确定清空存档，重新入江湖？')){try{localStorage.removeItem('jh1')}catch(e){}location.reload()}}
+const BOSS=['野狗王','蛇王','黑风寨主','金刚首座','明教教主','桃花岛主','冰魄老人','剑冢守护','五毒教主','大内总管','昆仑真人','阎罗王'];
+const RB=()=>1+(S.rb||0)*.15;
+function tower(){const lv=10+S.tw*3,h=(30+lv*20)*4;E={n:'塔灵·第'+(S.tw+1)+'层',lv,hp:h,mh:h,atk:(4+lv*3.2)*1.3,def:lv*1.3,tw:1};S.mode='fight';tab=0;view();log('踏入无尽塔第'+(S.tw+1)+'层','c1')}
+function rebirth(){if(S.lv<60||!confirm('确定轮回？等级与属性将重置，武功、装备、银两保留。'))return;S.rb++;S.lv=1;S.exp=0;S.pts=0;S.st={str:5,agi:5,con:5,int:5};S.map=0;E=null;S.hp=maxHp();S.mp=maxMp();log('☯ 你轮回转世，攻防气血永久提升！','c2');view()}
+const NPC=[['无名扫地僧',60000],['逍遥子',30000],['独孤求败',12000],['东方不败',7000],['张三丰',4500],['洪七公',3000],['乔峰',2000],['黄药师',1400],['郭靖',900],['令狐冲',500],['杨过',250],['小混混',60]];
+const QN={kill:'斩杀妖寇',boss:'挑战首领',lv:'突破境界'},QC=['粗制','精制','上品','极品','传说'],QL=['c4','c3','c3','c2','c1'],WN=['铁剑','钢刀','长枪','匕首','判官笔'],AN=['布衣','皮甲','锁子甲','护心镜','软甲'];
+const qmk=n=>{const t=['kill','boss','lv'][n%3];return{n,t,g:t=='kill'?15+n*5:t=='boss'?1+Math.floor(n/6):S.lv+2,p:0,r:100+n*120}};
+if(!S.q)S.q=qmk(0);
+function drop(lv,mq){let q=Math.random()<.02?4:Math.random()<.08?3:Math.random()<.2?2:Math.random()<.45?1:0;q=Math.max(q,mq||0);const w=Math.random()<.5,k=w?'ew':'ea',it={n:QC[q]+(w?WN:AN)[Math.floor(R(0,5))],q,v:Math.floor(lv*(.8+q*.5)*R(.9,1.1))+2,e:0},o=S[k];
+ if(!o||it.v>iv(o)){if(o)S.gold+=20+o.v;S[k]=it;log('获得'+it.n+'（'+(w?'攻':'防')+'+'+it.v+'），已装备',QL[q])}else{const g=10+it.v*3;S.gold+=g;log('拾得'+it.n+'，变卖'+g+'两','c4')}}
+function onKill(e){if(e.tw){S.tw++;gain(e.lv*25,e.lv*20,e.lv*8);log('★ 通关无尽塔第'+S.tw+'层','c2');if(S.tw%5==0)drop(e.lv,3);if(S.q.t=='boss')S.q.p++;return}if(e.boss){S.bs++;S.bk[S.map]=1;gain(e.lv*40,e.lv*30,e.lv*10);log('★ 击败首领【'+e.n+'】！获赠厚礼','c2');drop(e.lv,2);if(S.q.t=='boss')S.q.p++}else{if(Math.random()<.12)drop(e.lv,0);if(S.q.t=='kill')S.q.p++}}
+function adv(){S.adv++;const l=S.lv,a=[()=>{S.xiu+=l*40;log('奇遇：古墓中拾得残卷，修为+'+l*40,'c2')},()=>{gain(l*30,0,0);log('奇遇：隐士点拨几招，经验+'+l*30,'c2')},()=>{S.gold+=l*25;log('奇遇：路边捡到钱袋，银两+'+l*25,'c2')},()=>{S.hp=maxHp();S.mp=maxMp();log('奇遇：饮下山泉，气血内力尽复','c3')},()=>{S.st.con++;log('奇遇：误食灵芝，根骨永久+1','c2')},()=>{const d=Math.floor(S.hp*.3);S.hp-=d;log('奇遇：被暗器所伤，气血-'+d,'c1')},()=>{S.pot+=2;log('奇遇：神医赠药，金创药+2','c2')},()=>{drop(l,2)}];a[Math.floor(R(0,a.length))]()}
+function boss(i){const m=MAPS[i];if(S.lv<m.lv-3){alert('等级不足，需 Lv'+(m.lv-3));return}S.map=i;const lv=m.lv+4,h=(30+lv*20)*6;E={n:BOSS[i],lv,hp:h,mh:h,atk:(4+lv*3.2)*1.5,def:lv*1.5,boss:1};S.mode='fight';tab=0;view();log('首领【'+E.n+'】现身！','c1')}
+function eqRow(k){const o=S[k],nm=k=='ew'?'兵器':'护甲';if(!o)return'<div class="it lbl">'+nm+'：空，击杀怪物有机会掉落</div>';const c=Math.floor(80*Math.pow(o.e+1,1.7)),p=Math.max(.25,.95-o.e*.07);return'<div class="it row"><span class="'+QL[o.q]+'"><b>'+o.n+'+'+o.e+'</b> <span class="lbl">'+(k=='ew'?'攻':'防')+'+'+iv(o)+'</span></span><button class="b" '+(S.gold>=c?'':'disabled')+' onclick="enh(\''+k+'\')">强化'+F(c)+'两 '+Math.floor(p*100)+'%</button></div>'}
+function enh(k){const o=S[k],c=Math.floor(80*Math.pow(o.e+1,1.7));if(S.gold<c)return;S.gold-=c;if(Math.random()<Math.max(.25,.95-o.e*.07)){o.e++;log('强化成功！'+o.n+'+'+o.e,'c2')}else if(o.e>=6){o.e--;log('强化失败，'+o.n+'退至+'+o.e,'c1')}else log('强化失败，银两打了水漂','c4');view()}
+function join(i){if(S.lv>=5){S.sect=i;log('你拜入【'+SECTS[i].n+'】门下','c2');view()}}
+function claim(){const q=S.q;if(!(q.t=='lv'?S.lv>=q.g:q.p>=q.g))return;S.gold+=q.r;S.xiu+=Math.floor(q.r/2);log('任务完成：银两+'+q.r+' 修为+'+Math.floor(q.r/2),'c2');S.q=qmk(q.n+1);view()}
+function expSave(){save();const c=btoa(unescape(encodeURIComponent(JSON.stringify(S))));(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>alert('存档已复制到剪贴板，请粘贴到备忘录保存。'),()=>prompt('请全选复制以下存档：',c))}
+function impSave(){const c=prompt('粘贴存档文本：');if(!c)return;try{const d=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));if(typeof d.lv!='number')throw 0;localStorage.setItem('jh1',JSON.stringify(d));location.reload()}catch(e){alert('存档格式不正确')}}
+// 离线修炼
+(function(){const s=Math.min((Date.now()-S.t)/1000,28800);if(s>60){const r=s*.4;gain(r*(1+S.lv*.3),r*(1+S.lv*.12),r*(.5+S.lv*.1));S.hp=maxHp();S.mp=maxMp();log('离线修炼'+Math.floor(s/60)+'分钟：银两、经验与修为已入账。','c2')}else log('你踏入江湖，自此一人一剑走天涯。','c3')})();
+view();setInterval(tick,1000);
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+</script></body></html>
